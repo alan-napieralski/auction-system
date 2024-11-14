@@ -63,12 +63,14 @@ public class Server implements Auction {
 
   public int newAuction(int userID, AuctionSaleItem item) throws RemoteException {
     auctionID++;
-    HashMap<Integer, AuctionSaleItem> auction = auctions.get(userID);
+    HashMap<Integer, AuctionSaleItem> userAuctions = auctions.get(userID);
 
-    if (auction == null) {
-      auction = new HashMap<Integer, AuctionSaleItem>();
+    if (userAuctions == null) {
+      System.out.println("The user does not have any more auctions");
+      userAuctions = new HashMap<Integer, AuctionSaleItem>();
+      auctions.put(userID, userAuctions);
     }
-    auction.put(auctionID, item);
+    userAuctions.put(auctionID, item);
 
     // constructing the auction item object
     AuctionItem auctionItem = new AuctionItem();
@@ -78,6 +80,8 @@ public class Server implements Auction {
     auctionItem.highestBid = 0;
 
     auctionItems.add(auctionItem);
+
+    System.out.println("AuctionID: " + auctionID);
 
     return auctionID;
   }
@@ -144,8 +148,14 @@ public class Server implements Auction {
   }
 
   public boolean bid(int userID, int itemID, int price) throws RemoteException {
-    HashMap<Integer, AuctionSaleItem> auction = auctions.get(userID);
-    AuctionSaleItem item = auction.get(itemID);
+    HashMap<Integer, AuctionSaleItem> userAuctions = auctions.get(userID);
+
+    if (userAuctions == null) {
+      System.out.println("Error: the user with that ID: " + userID + ", doesn't have any auctions");
+    }
+
+
+    AuctionSaleItem item = userAuctions.get(itemID);
     AuctionItem auctionItem = null;
     for (AuctionItem obj : auctionItems) {
       if (obj.itemID == itemID) {

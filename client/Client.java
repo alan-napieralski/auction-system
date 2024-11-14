@@ -41,6 +41,9 @@ public class Client {
             int itemID = server.newAuction(userID, item);
             System.out.println("New Item has been added: " + item.name);
 
+            System.out.println("UserID: " + userID);
+            System.out.println("ItemID: " + itemID);
+
             AuctionItem[] itemList = server.listItems();
             server.bid(userID, itemID, 600);
             itemList = server.listItems();
