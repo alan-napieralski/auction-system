@@ -65,9 +65,8 @@ public class Server implements Auction {
     auctionID++;
     HashMap<Integer, AuctionSaleItem> auction = auctions.get(userID);
 
-    if (auctions.get(userID) == null) {
-      HashMap<Integer, AuctionSaleItem> newAuction = new HashMap<>();
-      auctions.put(userID, newAuction);
+    if (auction == null) {
+      auction = new HashMap<Integer, AuctionSaleItem>();
     }
     auction.put(auctionID, item);
 
@@ -102,14 +101,29 @@ public class Server implements Auction {
     AuctionSaleItem item = auction.get(itemID);
 
     res.winningEmail = users.get(userID);
+
+
+    for (AuctionItem obj : auctionItems) {
+      System.out.println("Object: " + obj.name + " exists.");
+    }
+    System.out.println("");
+
     // find the highest bid of that item
     int index = 0;
     for (AuctionItem obj : auctionItems) {
       if (obj.itemID == itemID) {
         res.winningPrice = obj.highestBid;
+        // remove the item from the list
+        auctionItems.remove(index);
+        break;
       }
       index++;
     }
+
+    for (AuctionItem obj : auctionItems) {
+      System.out.println("Object: " + obj.name + " exists.");
+    }
+    System.out.println("");
 
     if (res.winningPrice == -1 || res.winningEmail == null) {
       System.out.println("Error: Could not resolve the winning item of the Auction");
@@ -118,6 +132,8 @@ public class Server implements Auction {
 
     // remove the auction
     AuctionSaleItem removedItem = auctions.get(userID).remove(itemID);
+
+
 
     System.out.println(removedItem.name + " has been removed.");
 

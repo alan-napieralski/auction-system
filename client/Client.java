@@ -42,19 +42,17 @@ public class Client {
             System.out.println("New Item has been added: " + item.name);
 
             AuctionItem[] itemList = server.listItems();
+            server.bid(userID, itemID, 600);
+            itemList = server.listItems();
             for (AuctionItem obj : itemList) {
                 if (obj != null)
                     printAuctionItem(obj);
             }
-            server.bid(userID, itemID, 600);
-            itemList = server.listItems();
             server.closeAuction(userID, itemID);
             for (AuctionItem obj : itemList) {
                 if (obj != null)
                     printAuctionItem(obj);
             }
-
-            
         } catch (RemoteException e) {
             System.out.println("Error: something failed");
         }
