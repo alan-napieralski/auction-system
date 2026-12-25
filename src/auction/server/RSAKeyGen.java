@@ -1,3 +1,5 @@
+package auction.server;
+
 import java.io.*;
 import java.security.*;
 import java.nio.file.Files;
@@ -7,8 +9,8 @@ public class RSAKeyGen {
 
     public static void main(String[] args) {
         // Path to store the generated RSA keys with .key extension (raw binary format)
-        File publicKeyFile = new File("../keys/server_public.key");
-        File privateKeyFile = new File("../keys/server_private.key");
+        File publicKeyFile = new File("keys/server_public.key");
+        File privateKeyFile = new File("keys/server_private.key");
 
         try {
             // Check if the files exist and delete them if necessary

@@ -6,64 +6,53 @@ A client-server auction system written in Java, using **Java RMI** for remote ca
 
 The client talks to a remote `Auction` interface to:
 
-- register with an email address
-- run a challenge-response exchange and receive a short-lived session token
+- register with an email address and an RSA public key
+- log in with mutual challenge-response: each side proves it holds its private key
+- receive a session token that expires after 10 seconds and is checked on every auction call
 - list an item for sale with a reserve price
-- place a bid above the reserve and the current highest bid
-- list items and close an auction
+- place a bid above the reserve and the current highest bid (sellers cannot bid on their own items)
+- list items, and close an auction as its seller, naming the winning bidder
 
-`Client.java` is a scripted demo that walks through this flow once.
+Users and open auctions are saved to disk, so they survive a server restart. `Client.java` is a scripted demo in which a seller lists an item, a buyer bids and the seller closes the auction.
 
 ## Project layout
 
-| Path | Contents |
-|------|----------|
-| `server/Auction.java` | The RMI interface |
-| `server/Server.java` | Auction logic and authentication |
-| `server/RSAKeyGen.java` | Generates the 2048-bit RSA key pair |
-| `client/Client.java` | Demo client |
-| `keys/` | Demo keys for running locally. Not for real use |
+```
+src/auction/
+  shared/    the RMI interface and the objects sent between client and server
+  server/    auction logic, authentication and the RSA key generator
+  client/    scripted demo client
+tests/       checks for authentication, bidding and persistence
+keys/        demo keys for running locally, not for real use
+```
 
 ## Running it
 
-Requires a JDK (tested with Java 21).
+Requires a JDK (tested with Java 21). Run these from the repository root.
 
-Start the registry and server:
-
-```bash
-cd server
-javac *.java
-rmiregistry &
-sleep 2
-java Server
-```
-
-In a second terminal, from the repository root:
+Build:
 
 ```bash
-cd client
-javac -cp ../server -d . Client.java
-java Client
+javac -d out src/auction/*/*.java tests/AuctionTest.java
 ```
 
-The client prints a "Failed reading the public rsa key" stack trace and then carries on: it expects a PEM file, the key is stored as raw bytes, and the server does not use the client's key.
+Start the server:
 
-## Known limitations
+```bash
+java -cp out auction.server.Server
+```
 
-This is a learning project and is not secure enough for real use.
+In a second terminal, run the demo client:
 
-- **Login does not prove who the client is.** The server signs the client's challenge with its own private key, then verifies that same signature when the client sends it back.
-- **Session tokens are issued but never checked** by the auction operations.
-- **Only the seller can bid on their own item**, because `bid` looks the item up under the caller's ID.
-- `listItems` returns only one item correctly when several are listed.
-- All data is held in memory and lost when the server stops.
+```bash
+java -cp out auction.client.Client
+```
 
-## What I would do next
+Run the tests (about 15 seconds, as one check waits for a token to expire):
 
-- Have the server challenge the client and verify it against the client's registered public key
-- Validate the token and its expiry on every call
-- Separate seller and bidder records, and report the winning bidder
-- Add tests and a build tool
+```bash
+java -cp out AuctionTest
+```
 
 ## Licence
 

@@ -1,0 +1,5 @@
+*.class
+*.ser
+*.tmp
+out/
+.DS_Store
